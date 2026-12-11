@@ -7,7 +7,7 @@
 
 Kaynak veri, ilk aşamadaki 291 dosyadan **769 (Hansay) + 291 (VERİM 3, 264'ü Hansay ile örtüşen)** dosyaya, ~800 ham ölçüme (79 il) genişletildi. Pipeline ~90 versiyonluk iteratif bir süreçten geçti, her bir veri kaybı tek tek belgelendi. Sonuç: **617 analiz-hazır kayıt, 42 il**; ham Hansay setinden %19.8 net azalma, ama her adımı gerekçeli.
 
-**Öne çıkan bulgular:** başak ağırlığı ile verim arasında güçlü korelasyon (r=0.701), il bazında sap boyu ile verim arasında da güçlü ilişki (r=0.724); iki farklı hesaplama yöntemi arasında güçlü uyum (r=0.820) ama sistematik ~%12 fark; enlem/boylamla doğrudan anlamlı bir ilişki yok, bölgesel farkların iklim/sulama/çeşit gibi il-bazlı faktörlerden kaynaklandığını düşündürüyor.
+**Öne çıkan bulgular:** başak ağırlığı ile verim arasında güçlü korelasyon (r=0.701), il bazında sap boyu ile verim arasında da güçlü ilişki (r=0.724); iki farklı hesaplama yöntemi arasında güçlü uyum (r=0.820) ama sistematik ~%12 fark; enlem/boylamla doğrudan anlamlı bir ilişki yok, bölgesel farkların iklim/sulama/çeşit gibi il-bazlı faktörlerden kaynaklandığını düşündürüyor. Sonradan bulunan sınırlılıklar (alan çarpanı, temizlik adımları, kayıtların bağımsız olmaması) için [ana README](../README.md#known-limitations).
 
 Detaylı bulgular, veri kaybı kronolojisi ve aykırı değer metodolojisi için aşağıdaki İngilizce tabloya bakılabilir.
 
@@ -33,7 +33,9 @@ The source data grew from the first stage's 291 files to **769 (the Hansay set) 
 - Ear weight correlates strongly with yield (r=0.701); at the province level, stem length also correlates strongly with yield (r=0.724).
 - The two different yield-calculation methods (C21/D21) agree strongly (r=0.820), but with a systematic ~12% offset, characterized with a Bland-Altman analysis.
 - Latitude and longitude show no direct significant relationship with yield, suggesting the regional differences come from province-level factors like climate, irrigation, and variety rather than raw geographic position.
-- A measurement-area group (1/16 m² plots) showed roughly double the yield of the others, most likely a scaling artifact rather than a real effect, flagged rather than reported as a finding.
+- Records listed with a 1/16 m² frame show roughly double the yield of the others. This turned out to be a data problem (an unreliable frame multiplier mixed with a regional effect), not a scaling artifact or a finding.
+
+These results come with limitations found in a later review (frame multiplier, outlier steps, non-independent records): see [Known limitations](../README.md#known-limitations).
 
 Full detail and every chart: see [`output/ANALIZ_OZET.md`](output/ANALIZ_OZET.md).
 

@@ -2,7 +2,7 @@
 
 **Veri:** `vAnaliz1.0.csv` — 617 kayıt, 42 il, outlier temizliği tamamlanmış  
 **Tarih:** 2026-05-30  
-**Not:** Bu prototip analizdir — fikir verme amaçlıdır. Detaylı istatistiksel analiz ayrıca yapılacak.
+**Not:** Bu prototip analizdir, fikir verme amaçlıdır. Aralık 2026'daki gözden geçirmede bulunan sınırlılıklar (E13 çarpanı, aykırı değer adımları, kayıtların bağımsız olmaması) için ana README'deki "Known limitations" bölümüne bakın.
 
 ---
 
@@ -49,7 +49,7 @@ E13 değerleri: 4 (1/4 m², n=119), 8 (1/8 m², n=369), 16 (1/16 m², n=129)
 
 **Grup medyanları (C21):** E13=4 → 517 g/m², E13=8 → 511 g/m², E13=16 → **1052 g/m²**
 
-E13=16 (1/16 m²) grubunun verimi yaklaşık 2 kat yüksek. Bu büyük ihtimalle gerçek bir verim farkı değil — küçük ölçüm alanı (1/16 m²) yüksek alan çarpanı nedeniyle ölçekleme hatasını büyütüyor olabilir. Detaylı analizde E13 grupları ayrı ele alınmalı veya normalize edilmeli.
+E13=16 (1/16 m²) grubunun verimi yaklaşık 2 kat yüksek. Bu gerçek bir verim farkı değil. İlk yorum "küçük alan ölçekleme hatasını büyütüyor" idi, ancak ölçekleme gürültüsü dağılımı genişletir, medyanı iki katına çıkarmaz. Aralık 2026'daki gözden geçirmeye göre asıl neden E13 çarpanının kaynak dosyalarda güvenilir olmaması; E13=16 kayıtları da birkaç Ege ve Güneydoğu ilinde toplandığı için bölge farkıyla iç içe. Mutlak verimler ve E13 grupları arası karşılaştırmalar bu sorun çözülene kadar geçerli sayılmamalı.
 
 **Görseller:** `output/alan/`
 - `alan_carpani_verim.png` — E13 gruplarına göre C21/D21 boxplot + test
@@ -115,7 +115,7 @@ E13=16 (1/16 m²) grubunun verimi yaklaşık 2 kat yüksek. Bu büyük ihtimalle
 | C21 medyan verim | 580 g/m² | Sağa çarpık dağılım |
 | D21 medyan verim | 543 g/m² | C21'den ~%12 düşük |
 | C21-D21 korelasyonu | r=0.820 | Güçlü uyum |
-| E13=16 grubu verim anomalisi | 1052 g/m² (2× diğerleri) | Ölçekleme etkisi olabilir |
+| E13=16 grubu verim anomalisi | 1052 g/m² (2× diğerleri) | Veri sorunu: E13 güvenilir değil (bkz. bölüm 3) |
 | Başak ağırlığı → verim | r=0.701 | En güçlü morfoloji-verim ilişkisi |
 | Sap boyu → verim (il) | r=0.724 | Coğrafi düzeyde güçlü |
 | D41>1 (biyolojik imkânsız) | 0 kayıt | Temizlik başarılı |
@@ -139,7 +139,7 @@ E13=16 (1/16 m²) grubunun verimi yaklaşık 2 kat yüksek. Bu büyük ihtimalle
 | Sap boyu | −0.031 | −0.137 | Hayır |
 | Tüm diğer değişkenler | |r|<0.21 | Hayır |
 
-**Tek anlamlı ilişki:** C11 (ölçüm alanındaki başak sayımı) ile **boylam** arasında r=+0.327 (p<0.001) pozitif korelasyon var. Batıya doğru (düşük boylam) başak sayısı azalıyor, doğuya doğru artıyor. Bu muhtemelen gerçek bir biyolojik örüntüden değil, doğu illerinde daha küçük ölçüm alanı (E13=16, yani 1/16 m²) kullanılmasından ve dolayısıyla daha az sayım yapılmasından kaynaklanıyor olabilir.
+**Tek anlamlı ilişki:** C11 (ölçüm alanındaki başak sayımı) ile **boylam** arasında r=+0.327 (p<0.001) pozitif korelasyon var. Batıya doğru (düşük boylam) başak sayısı azalıyor, doğuya doğru artıyor. Bu muhtemelen gerçek bir biyolojik örüntüden değil, batıdaki Ege illerinde (İzmir, Manisa, Aydın) daha küçük ölçüm alanı (E13=16, yani 1/16 m²) kullanılmasından ve dolayısıyla çerçevede daha az başak sayılmasından kaynaklanıyor olabilir.
 
 **Verim (C21, D21), başak morfolojisi (uzunluk, ağırlık, sap boyu) ve dane özellikleri koordinatlarla anlamlı düzeyde ilişkili değil.** Bu, coğrafi konumun (enlem/boylam) tek başına tarımsal performansı açıklamadığını — belirleyici faktörlerin iklim, çeşit ve toprak gibi koordinatla doğrudan eşleşmeyen değişkenler olduğunu düşündürüyor.
 
@@ -154,7 +154,7 @@ E13=16 (1/16 m²) grubunun verimi yaklaşık 2 kat yüksek. Bu büyük ihtimalle
 
 ## Detaylı Analizde Önerilen Sonraki Adımlar
 
-1. **E13 gruplarını normalize etmek** — 1/16 m² ölçüm alanı verimleri ayrı değerlendirilmeli
+1. **E13'ü kayıt kayıt doğrulamak**: çerçeve boyutu çözülmeden normalizasyon da doğru sonuç vermez
 2. **Bölgesel regresyon** — il veya bölge bazında C21/D21 belirleyicilerini modellemek
 3. **C21 vs D21 seçimi** — hangi yöntemin referans alınacağı metodoloji olarak sabitlenmeli
 4. **Çeşit/sulama etkisi** — sulama tipi bilgisi 611/617'de eksik; bu bilgi tamamlanabilirse önemli bir değişken

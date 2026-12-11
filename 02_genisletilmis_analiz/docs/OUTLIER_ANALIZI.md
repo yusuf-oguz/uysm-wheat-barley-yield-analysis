@@ -182,7 +182,7 @@ IQR 3x, Tukey (1977) tarafından "extreme outlier" eşiği olarak tanımlanmış
 
 ### Neden seri içi MAD için eşik 10, global için 3.5?
 
-Iglewicz & Hoaglin (1993) eşiği 3.5 olarak önerir. Ancak bu eşik n büyük olduğunda güvenilirdir. n=10'da MAD tahmini kendisi kararsız olabilir — bir değer seri medyanından biraz uzaksa yanlış şekilde outlier sayılır. Eşiği 10'a çıkarmak yalnızca açıkça imkânsız değerleri yakalar; bu yaklaşım "conservative screening" olarak literatürde savunulabilir bir pozisyondur (bkz. Leys et al., 2013, *Journal of Experimental Social Psychology*: MAD eşik seçiminin örneklem boyutuna göre kalibre edilmesi).
+Iglewicz & Hoaglin (1993) eşiği 3.5 olarak önerir. Ancak bu eşik n büyük olduğunda güvenilirdir. n=10'da MAD tahmini kendisi kararsız olabilir: bir değer seri medyanından biraz uzaksa yanlış şekilde outlier sayılır. Eşiği 10'a çıkarmak yalnızca açıkça imkânsız değerleri yakalar. Bu, literatürden alınmış bir eşik değil, bilinçli olarak muhafazakâr bir seçimdir. (Önceki sürümde burada Leys et al., 2013 gösterilmişti; o makale eşiği örneklem büyüklüğüne göre kalibre etmeyi değil, ortalama ve SS yerine MAD kullanmayı savunur.)
 
 ### Neden log dönüşümü uygulanmadı?
 
@@ -194,11 +194,18 @@ Türetilmiş sütunlar (C21, D21, D41 gibi) birden fazla ham ölçümün bileşi
 
 ### Null yapılan değerlerin ortalamaya etkisi
 
-`mean(skipna=True)` kullanıldığından null yapılan hücreler ortalama hesabından çıkarılır; payda da buna göre güncellenir (örn. 9 geçerli değer varsa /9). Bu yaklaşım, sabit /10 bölmeye kıyasla gürültü enjeksiyonunu önler ve eksik değerlerin tahmin edilmesi (imputation) yerine gözlem atlanması (listwise deletion) stratejisiyle uyumludur — bu strateji tarımsal veri analizinde tercih edilen standart yaklaşımdır (Madley-Dowd et al., 2019).
+`mean(skipna=True)` kullanıldığından null yapılan hücreler ortalama hesabından çıkarılır; payda da buna göre güncellenir (örn. 9 geçerli değer varsa /9). Bu yaklaşım, sabit /10 bölmeye kıyasla gürültü enjeksiyonunu önler ve eksik değerleri tahmin etmek (imputation) yerine atlar.
+
+**Sonradan bulunan sorunlar (Aralık 2026):**
+- Son aşamalarda (5a/5b) silinen hücrelerden türeyen değerler yeniden hesaplanmadı. Son sette yaklaşık 50 D21 değeri, aykırı diye silinmiş C41 ya da D41 girdilerinden hesaplanmış durumda.
+- C11 ve ham C41 üzerindeki global MAD, farklı çerçeve boyutlarını (E13) havuzlayarak uygulandı. Bu yüzden 1/4 m² grubundaki geçerli değerlerin önemli bir kısmı aykırı sayılıp silindi. Bu sütunlar çerçeveye göre normalize edildikten sonra denetlenmeliydi.
+- E13 çarpanı kaynak dosyalarda güvenilir değil; bütün verim değerleri bu çarpanla ölçeklendiği için verime uygulanan global eşikler de anlamlı değil.
 
 ---
 
 ## Paper İçin Önerilen Metodoloji Metni (İngilizce)
+
+Not: Aşağıdaki metin yukarıdaki sorunlar bulunmadan önce yazıldı ve olduğu gibi kullanılamaz (özellikle Leys atfı ve türetilmiş değerlerin her aşamada yeniden hesaplandığı iddiası).
 
 > "Outlier detection was performed in multiple sequential stages to address distinct error types present in field-collected agricultural data. First, within each 10-observation measurement series (one series per field record), a Modified Z-Score filter (Iglewicz & Hoaglin, 1993) was applied with a conservative threshold of 10, chosen to minimize false positives given the small series size (n=10; cf. Leys et al., 2013). This was followed by a global 3×IQR filter (Tukey, 1977) applied across all records to remove extreme values likely attributable to data entry or unit errors. To complement small-series detection, a population-level Modified Z-Score filter (threshold = 3.5) was subsequently applied across all observations pooled for each measurement type (n ≈ 6,390), which is robust to skewed distributions without requiring log transformation. The same two-step sequence (3×IQR followed by MAD, threshold = 3.5) was then applied to area-level raw measurements (ear count, lab weight) and to derived aggregate variables (yield, spike weight ratios). After each cleaning stage, derived variables were recalculated using mean(skipna=True) to propagate nulls through the calculation chain without imputation. All intermediate data versions are archived to allow replication with alternative outlier criteria."
 
@@ -208,4 +215,4 @@ Türetilmiş sütunlar (C21, D21, D41 gibi) birden fazla ham ölçümün bileşi
 
 - Iglewicz, B., & Hoaglin, D. C. (1993). *How to Detect and Handle Outliers*. ASQC Quality Press. — Modified Z-Score yönteminin standart referansı; 3.5 eşiği bu kaynaktan alınmıştır.
 - Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley. — IQR tabanlı outlier tespitinin (1.5×IQR mild, 3×IQR extreme) orijinal kaynağı.
-- Leys, C., Ley, C., Klein, O., Bernard, P., & Licata, L. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. *Journal of Experimental Social Psychology*, 49(4), 764–766. — MAD'ın Z-score'a üstünlüğünü ve eşik seçimini tartışır; küçük örneklemlerde muhafazakâr eşik kullanımını destekler.
+- Leys, C., Ley, C., Klein, O., Bernard, P., & Licata, L. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. *Journal of Experimental Social Psychology*, 49(4), 764–766. MAD'ın ortalama ve SS tabanlı Z-score'a üstünlüğünü savunur (önerdikleri eşik 2,5). Seri içi eşik 10'un dayanağı değildir.

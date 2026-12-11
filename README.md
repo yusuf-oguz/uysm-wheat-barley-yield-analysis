@@ -9,6 +9,8 @@ TARBİL (Tarımsal İzleme ve Bilgi Sistemi) kapsamında Türkiye genelinde topl
 
 **Bulgular:** başak ağırlığı ile verim arasında güçlü korelasyon (r=0.701), il bazında sap boyu ile verim arasında da güçlü ilişki (r=0.724); iki farklı verim hesaplama yöntemi güçlü uyum gösteriyor (r=0.820) ama sistematik ~%12 fark var; enlem/boylamla doğrudan anlamlı bir ilişki yok; bölgesel farkların iklim/sulama/çeşit gibi il-bazlı faktörlerden kaynaklandığını düşündürüyor. Ayrıntılar aşağıdaki İngilizce bölümde.
 
+**Sınırlılıklar:** Aralık 2026'daki gözden geçirmede bazı sorunlar bulundu: ölçüm çerçevesinin alan çarpanı güvenilir değil (mutlak verimler ve "1/16 m² grubunda verim iki kat" bulgusu bu yüzden geçersiz), son temizlik aşamaları türetilmiş değerleri her zaman yeniden hesaplamamış ve kayıtlar bağımsız değil. Ayrıntılar İngilizce bölümdeki "Known limitations" başlığında.
+
 </details>
 
 ---
@@ -21,7 +23,7 @@ Processing and statistical analysis of wheat and barley field measurement data c
 
 **Stage 2:** The work kept going from there. The source data grew to roughly 800 raw measurements across 79 provinces, combining a newer 769-file set (Hansay) with an older, partially overlapping 291-file set. Getting from that raw pool to something trustworthy enough to analyze took real, sustained effort: the pipeline went through about 90 iterative versions, and every single row or cell that got dropped along the way is documented with a reason, not just discarded silently. The final analysis-ready dataset is **617 records across 42 provinces**, a 19.8% reduction from the raw Hansay set, achieved through 24 distinct, individually justified cleaning steps: filtering out ambiguous crop-type entries, dropping records with unrecoverable coordinates, catching duplicate rows (including a pair where all 10 individual ear measurements matched exactly, a statistical near-impossibility), and separating wheat from barley.
 
-Cell-level outlier detection went further than a single pass. It ran in stages: a conservative within-series check (each station's own 10 ear measurements compared against each other, threshold relaxed to account for the small sample size), a global 3×IQR pass to catch obvious data-entry errors (unit mix-ups, decimal slips), and then a global Modified Z-Score pass (threshold 3.5, following Iglewicz & Hoaglin 1993) to catch subtler population-level deviations, applied separately to raw measurements and to every derived column. Outlier cells were nulled rather than the whole row dropped, and every downstream average was recalculated with `mean(skipna=True)` so a handful of bad cells never silently corrupted a station's summary statistics. The reasoning behind each threshold choice, including why IQR was applied before MAD and why the within-series threshold differs from the global one, is written up with citations (Tukey 1977; Iglewicz & Hoaglin 1993; Leys et al., 2013).
+Cell-level outlier detection went further than a single pass. It ran in stages: a conservative within-series check (each station's own 10 ear measurements compared against each other, threshold relaxed to account for the small sample size), a global 3×IQR pass to catch obvious data-entry errors (unit mix-ups, decimal slips), and then a global Modified Z-Score pass (threshold 3.5, following Iglewicz & Hoaglin 1993) to catch subtler population-level deviations, applied separately to raw measurements and to every derived column. Outlier cells were nulled rather than the whole row dropped, and per-record averages of the ear series were recalculated with `mean(skipna=True)`. The reasoning behind each threshold choice, including why IQR was applied before MAD and why the within-series threshold differs from the global one, is written up with citations (Tukey 1977; Iglewicz & Hoaglin 1993). Some of these choices did not hold up on a later review; see [Known limitations](#known-limitations).
 
 ## Results
 
@@ -35,11 +37,21 @@ Cell-level outlier detection went further than a single pass. It ran in stages: 
 
 ![Wheat yield (C21) across Türkiye, colored by value, n=578 mapped records](02_genisletilmis_analiz/output/cografi/harita_verim.png)
 
-**A methodological catch worth flagging on its own.** Records measured over a 1/16 m² plot showed roughly double the yield of records measured over 1/4 m² or 1/8 m² plots (Kruskal-Wallis H = 91.96, p < 0.0001). That's very unlikely to be a real agronomic effect; it looks like a scaling artifact where a small measurement area amplifies noise when multiplied up to a full square meter. Flagged in the write-up rather than treated as a finding, and a candidate for normalization in any follow-up work.
+**An unresolved measurement-area problem.** Records whose sampling frame is listed as 1/16 m² show roughly double the median yield of records listed as 1/4 m² or 1/8 m² (Kruskal-Wallis H = 91.96, p < 0.0001). I first read this as a scaling artifact, but that explanation doesn't work: scaling noise widens the spread, it doesn't double the median. The later review points to the frame multiplier itself, which every yield value is scaled by and which isn't reliably recorded in the source files, mixed with a regional effect (the 1/16 m² records come mostly from a handful of Aegean and southeastern provinces). This is a data problem to resolve, not a finding.
 
 **A biological sanity check passed.** Grain-weight-to-ear-weight ratio, which cannot physically exceed 1, has zero records above 1 in the cleaned dataset, confirming the outlier pipeline correctly caught the impossible values rather than leaving them to distort later statistics.
 
 Full category-by-category breakdown (descriptive statistics, geographic analysis, measurement-area effects, morphology, yield components, stem length, coordinate correlation), every supporting chart, and the province-level summary table: [`02_genisletilmis_analiz/output/ANALIZ_OZET.md`](02_genisletilmis_analiz/output/ANALIZ_OZET.md).
+
+## Known limitations
+
+A review of the work in December 2026 found problems that change how the results above should be read:
+
+- **Frame multiplier.** Both yield estimates are scaled from the sampling frame to one square meter, and the frame size (1/4, 1/8 or 1/16 m²) isn't reliable in the source files. Absolute yield values run well above official TÜİK province averages, and comparisons across frame groups aren't meaningful until this is resolved record by record. Correlations within the data and province rankings are less affected than absolute levels.
+- **Outlier steps that pooled frame sizes.** The global MAD pass on ear count, and the last passes on raw lab weight, pooled records from different frame sizes, so a large share of legitimate 1/4 m² values were removed as outliers. Yield itself was also filtered with a global threshold, which removed plausible values but still left implausible ones (over 15 t/ha) in the final set.
+- **Derived values not always recomputed.** The final cleaning stages nulled some input cells without recomputing or nulling the values derived from them. In the final dataset about 50 weight-based yield values were computed from inputs that had been flagged as outliers.
+- **Records aren't independent.** The 617 records come from 274 stations (several plots per station), so the p-values above are overstated.
+- **Reproducibility.** Many intermediate versions were produced without a saved script, so the final dataset can't be rebuilt end to end from the raw files.
 
 ## Repository structure
 
